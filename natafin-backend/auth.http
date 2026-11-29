@@ -1,0 +1,24 @@
+### Register
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "email": "azka.jwt.test@example.com",
+  "password": "NataFin#2026Secure"
+}
+
+### Login
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "azka.jwt.test@example.com",
+  "password": "NataFin#2026Secure"
+}
+
+### Akses Transaksi Tanpa Token
+GET http://localhost:3000/transactions
+
+### Akses Transaksi Dengan JWT
+GET http://localhost:3000/transactions
+Authorization: Bearer [redacted]

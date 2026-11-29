@@ -6,11 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common'
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js'
 import { TransactionsService } from './transactions.service.js'
 import { CreateTransactionDto } from './dto/create-transaction.dto.js'
 import { UpdateTransactionDto } from './dto/update-transaction.dto.js'
 
+@UseGuards(JwtAuthGuard)
 @Controller('transactions')
 export class TransactionsController {
   constructor(
