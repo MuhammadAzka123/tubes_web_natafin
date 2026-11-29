@@ -4,7 +4,7 @@
 
 NataFin adalah aplikasi web pengelolaan keuangan pribadi yang dirancang untuk membantu pengguna mencatat pemasukan dan pengeluaran, memantau tabungan, serta melihat ringkasan kondisi keuangan.
 
-Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pemrograman Web. Pengembangan dimulai menggunakan HTML, CSS, JavaScript, dan jQuery, kemudian dilanjutkan menggunakan React untuk menerapkan konsep component-based development dan konsumsi Mock API. Pada Minggu 9, aplikasi dilengkapi dengan backend menggunakan NestJS. Selanjutnya, pada Minggu 10, backend diintegrasikan dengan PostgreSQL menggunakan Prisma ORM agar data transaksi tersimpan secara permanen.
+Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pemrograman Web. Pengembangan dimulai menggunakan HTML, CSS, JavaScript, dan jQuery, kemudian dilanjutkan menggunakan React untuk menerapkan konsep component-based development dan konsumsi Mock API. Pada Minggu 9, aplikasi dilengkapi dengan backend menggunakan NestJS. Selanjutnya, pada Minggu 10, backend diintegrasikan dengan PostgreSQL menggunakan Prisma ORM agar data transaksi tersimpan secara permanen. Pada Minggu 11, ditambahkan autentikasi JWT dan keamanan dasar pada aplikasi.
 
 ## Fitur Aplikasi
 
@@ -24,7 +24,11 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - **REST API:** Mengelola data transaksi melalui backend NestJS.
 - **Validasi Backend:** Memvalidasi data menggunakan class-validator dan ValidationPipe.
 - **Integrasi Frontend dan Backend:** Menghubungkan React dengan NestJS untuk operasi CRUD.
-- **Database PostgreSQL:** Menyimpan transaksi secara permanen menggunakan Prisma ORM.
+- **Database PostgreSQL:** Menyimpan data transaksi secara permanen menggunakan Prisma ORM.
+- **Registrasi dan Login:** Menggunakan bcrypt untuk hashing password dan JWT untuk autentikasi pengguna.
+- **Proteksi Endpoint:** Melindungi endpoint transaksi menggunakan JWT Guard.
+- **Keamanan Dasar:** Menggunakan Helmet, validasi DTO, dan Prisma ORM untuk membantu menjaga keamanan aplikasi.
+- **Logout:** Menghapus access token dari penyimpanan browser dan mengakhiri sesi login pada frontend.
 
 ## Teknologi yang Digunakan
 
@@ -65,6 +69,16 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - PostgreSQL Driver Adapter
 - MUI Dialog
 
+### Autentikasi dan Keamanan (Minggu 11)
+
+- JSON Web Token (JWT)
+- bcrypt
+- Passport
+- Passport JWT
+- Helmet
+- class-validator
+- React localStorage
+
 ## Struktur Folder
 
 ```text
@@ -84,7 +98,8 @@ tubes_web_natafin/
 │       ├── minggu-6/
 │       ├── minggu-7/
 │       ├── minggu-9/
-│       └── minggu-10/
+│       ├── minggu-10/
+│       └── minggu-11/
 │
 ├── pages/
 │   ├── akun/
@@ -107,6 +122,14 @@ tubes_web_natafin/
 │   │   ├── migrations/
 │   │   └── schema.prisma
 │   ├── src/
+│   │   ├── auth/
+│   │   │   ├── dto/
+│   │   │   ├── guards/
+│   │   │   ├── strategies/
+│   │   │   ├── auth.constants.ts
+│   │   │   ├── auth.controller.ts
+│   │   │   ├── auth.module.ts
+│   │   │   └── auth.service.ts
 │   │   ├── generated/
 │   │   │   └── prisma/
 │   │   ├── prisma/
@@ -122,6 +145,7 @@ tubes_web_natafin/
 │   │   └── main.ts
 │   ├── test/
 │   ├── prisma7.config.ts
+│   ├── auth.http
 │   ├── transactions.http
 │   ├── package.json
 │   └── package-lock.json
@@ -132,9 +156,9 @@ tubes_web_natafin/
 └── README.md
 ```
 
-Folder `src/generated/prisma/` merupakan hasil generate Prisma Client. Folder tersebut tidak perlu disimpan di GitHub karena dapat dibuat kembali menggunakan perintah Prisma Generate.
+Folder `src/generated/prisma/` merupakan hasil generate Prisma Client. Folder tersebut dapat dibuat kembali menggunakan perintah Prisma Generate dan tidak perlu disimpan di GitHub.
 
-File `.env` berisi konfigurasi koneksi database dan tidak disertakan dalam repository.
+File `.env` berisi konfigurasi koneksi database dan JWT Secret sehingga tidak disertakan dalam repository.
 
 ## Implementasi JavaScript dan jQuery (Minggu 5)
 
@@ -148,7 +172,7 @@ Data transaksi disimpan menggunakan Local Storage agar tetap tersedia ketika hal
 
 Pada Minggu 6, aplikasi mulai dikembangkan menggunakan React dan Vite. Tampilan aplikasi dibagi menjadi beberapa komponen agar kode lebih terstruktur dan mudah dikelola.
 
-React `useState` digunakan untuk mengelola data transaksi dan interaksi pengguna, termasuk penambahan serta penghapusan transaksi.
+React useState digunakan untuk mengelola data transaksi dan interaksi pengguna, termasuk penambahan serta penghapusan transaksi.
 
 ## Implementasi AJAX dan Konsumsi Mock API (Minggu 7)
 
@@ -316,6 +340,65 @@ Pada pengembangan antarmuka, dilakukan beberapa penyempurnaan:
 | Persistensi setelah restart | Berhasil |
 | Integrasi CRUD melalui React | Berhasil |
 
+## Implementasi JWT Authentication dan Keamanan Dasar (Minggu 11)
+
+Pada Minggu 11, NataFin dikembangkan dengan menambahkan sistem autentikasi dan keamanan dasar menggunakan NestJS dan React.
+
+### Autentikasi Pengguna
+
+Fitur autentikasi yang diterapkan meliputi:
+
+- **Register:** Mendaftarkan akun dengan password yang di-hash menggunakan bcrypt sebelum disimpan ke PostgreSQL.
+- **Login:** Memverifikasi email dan password menggunakan bcrypt serta menerbitkan access token JWT.
+- **JWT Strategy:** Memvalidasi token yang diterima melalui header Authorization.
+- **JWT Guard:** Melindungi endpoint transaksi agar hanya dapat diakses menggunakan token yang valid.
+- **Logout:** Menghapus access token dari localStorage pada frontend.
+
+### Keamanan Dasar
+
+Beberapa mekanisme keamanan yang diterapkan:
+
+- **Bcrypt:** Mengamankan password sebelum disimpan ke database.
+- **JWT:** Menggunakan token untuk autentikasi dan akses endpoint privat.
+- **Helmet:** Menambahkan security headers pada respons HTTP.
+- **Prisma ORM:** Menggunakan parameterized queries untuk membantu memitigasi SQL Injection.
+- **ValidationPipe dan DTO:** Memvalidasi input pengguna serta menolak properti yang tidak diizinkan.
+- **React JSX:** Melakukan escaping terhadap teks yang ditampilkan melalui JSX untuk membantu mengurangi risiko XSS.
+
+### Integrasi Frontend dan Backend
+
+Frontend React menyediakan halaman Login dan Register yang terhubung dengan endpoint autentikasi NestJS.
+
+Setelah login berhasil, access token disimpan pada localStorage dan dikirim melalui header:
+
+`Authorization: Bearer <token>`
+
+Header tersebut digunakan ketika frontend mengakses endpoint transaksi yang dilindungi JWT Guard.
+
+### Hasil Pengujian
+
+| Pengujian | Hasil |
+|---|---|
+| Register | HTTP 201 |
+| Login | HTTP 200 |
+| Akses endpoint tanpa token | HTTP 401 |
+| Akses endpoint menggunakan JWT | HTTP 200 |
+| Create transaksi dengan JWT | HTTP 201 |
+| Update transaksi dengan JWT | HTTP 200 |
+| Delete transaksi dengan JWT | HTTP 200 |
+| Password hashing bcrypt | Berhasil |
+| Helmet Security Header | Aktif |
+| React Build dan Lint | Berhasil |
+| Backend Build dan Lint | Berhasil |
+
+### Dokumentasi Screenshot
+
+Dokumentasi pengerjaan Minggu 11 disimpan pada folder:
+
+`docs/screenshots/minggu-11/`
+
+Screenshot meliputi proses Register dan Login, pengujian JWT, akses tanpa token, password hash, security header, serta pengujian CRUD dengan JWT.
+
 ## Cara Menjalankan Aplikasi
 
 Untuk menjalankan versi React dan backend NestJS, gunakan tiga terminal berbeda.
@@ -339,13 +422,17 @@ cd natafin-backend
 npm install
 ```
 
-Buat file `.env` di dalam folder `natafin-backend` dan isi dengan koneksi database lokal:
+Buat file `.env` di dalam folder `natafin-backend` dan isi dengan konfigurasi berikut:
 
 ```env
-DATABASE_URL="postgresql://postgres:PASSWORD_TEMPLATEU@localhost:5432/natafin_db?schema=public"
+DATABASE_URL="postgresql://postgres:PASSWORD_POSTGRES@localhost:5432/natafin_db?schema=public"
+JWT_SECRET="GANTI_DENGAN_SECRET_RANDOM_MINIMAL_32_KARAKTER"
+JWT_EXPIRES_IN="1d"
 ```
 
-Ganti `PASSWORD_TEMPLATE` dengan password PostgreSQL yang digunakan pada komputer masing-masing.
+Sesuaikan `PASSWORD_POSTGRES` dengan password PostgreSQL pada komputer masing-masing.
+
+Buat JWT Secret yang kuat dan jangan membagikan atau mengunggah file `.env` ke repository publik.
 
 Jalankan migrasi dan generate Prisma Client:
 
@@ -354,7 +441,7 @@ npx prisma migrate dev
 npx prisma generate
 ```
 
-Setelah konfigurasi database selesai, jalankan backend:
+Jalankan backend:
 
 ```bash
 npm run start:dev
@@ -395,6 +482,8 @@ Ketiga server perlu berjalan bersamaan agar fitur Mock API dan integrasi fronten
 | NestJS Backend | `http://localhost:3000` |
 | REST API Transactions | `http://localhost:3000/transactions` |
 | JSON Server | `http://localhost:3001/transactions` |
+| Auth Register | `http://localhost:3000/auth/register` |
+| Auth Login | `http://localhost:3000/auth/login` |
 
 ## Dokumentasi Screenshot
 
@@ -409,7 +498,8 @@ docs/screenshots/
 ├── minggu-6/
 ├── minggu-7/
 ├── minggu-9/
-└── minggu-10/
+├── minggu-10/
+└── minggu-11/
 ```
 
 Dokumentasi meliputi:
@@ -420,6 +510,7 @@ Dokumentasi meliputi:
 - **Minggu 7:** Pengujian konsumsi Mock API dengan kondisi loading, success, dan error.
 - **Minggu 9:** Setup backend NestJS, struktur resource Transactions, pengujian REST API, validasi data, dan integrasi frontend dengan backend.
 - **Minggu 10:** Implementasi PostgreSQL, Prisma ORM, migrasi database, pengujian CRUD, persistensi data, serta dokumentasi tampilan desktop dan mobile.
+- **Minggu 11:** Implementasi JWT Authentication, bcrypt, proteksi endpoint, Helmet Security Header, dan pengujian CRUD menggunakan JWT.
 
 Screenshot disimpan langsung di dalam folder masing-masing minggu dan dapat dilihat melalui repository GitHub.
 
