@@ -1,30 +1,26 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import AppHeader from './components/AppHeader.jsx'
 import PageIntro from './components/PageIntro.jsx'
 import SummaryCards from './components/SummaryCards.jsx'
 import TransactionForm from './components/TransactionForm.jsx'
 import TransactionList from './components/TransactionList.jsx'
 import AppFooter from './components/AppFooter.jsx'
-import MockApiPanel from './components/MockApiPanel.jsx'
-import ConfirmDialog from './components/ConfirmDialog.jsx'
+import { formatTransaksi } from './utils/formatTransaksi.js'
 import './App.css'
+
+const ConfirmDialog = lazy(
+  () => import('./components/ConfirmDialog.jsx')
+)
+
+const MockApiPanel = lazy(
+  () => import('./components/MockApiPanel.jsx')
+)
 
 const API_URL = 'http://localhost:3000/transactions'
 const AUTH_URL = 'http://localhost:3000/auth'
 
 const TOKEN_KEY = 'natafin_access_token'
 const USER_KEY = 'natafin_user_email'
-
-function formatTransaksi(data) {
-  return {
-    id: data.id,
-    date: data.transaction_date,
-    description: data.description,
-    category: data.category_name,
-    type: data.category === 'income' ? 'pemasukan' : 'pengeluaran',
-    amount: data.amount,
-  }
-}
 
 function App() {
   const [accessToken, setAccessToken] = useState(
@@ -48,6 +44,7 @@ function App() {
   const [apiMessage, setApiMessage] = useState('')
   const [editingTransaction, setEditingTransaction] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [showMockApiPanel, setShowMockApiPanel] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -471,7 +468,25 @@ function App() {
 
         <SummaryCards transactions={transactions} />
 
-        <MockApiPanel />
+        <div className="mock-api-toggle">
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() =>
+              setShowMockApiPanel((current) => !current)
+            }
+          >
+            {showMockApiPanel
+              ? 'Sembunyikan Contoh Transaksi'
+              : 'Tampilkan Contoh Transaksi'}
+          </button>
+        </div>
+
+        {showMockApiPanel && (
+          <Suspense fallback={<p>Memuat contoh transaksi...</p>}>
+            <MockApiPanel />
+          </Suspense>
+        )}
 
         <div id="transaksi" className="workspace-grid">
           <section
@@ -528,18 +543,18 @@ function App() {
         </div>
       </main>
 
-      <ConfirmDialog
-        open={Boolean(deleteTarget)}
-        title="Hapus transaksi ini?"
-        message={
-          deleteTarget
-            ? `Keterangan: ${deleteTarget.description}\n\nPeringatan: Data yang dihapus tidak bisa dikembalikan.`
-            : ''
-        }
-        confirmLabel="Ya, Hapus"
-        onConfirm={konfirmasiHapusTransaksi}
-        onCancel={() => setDeleteTarget(null)}
-      />
+      {deleteTarget && (
+        <Suspense fallback={null}>
+          <ConfirmDialog
+            open={Boolean(deleteTarget)}
+            title="Hapus transaksi ini?"
+            message={`Keterangan: ${deleteTarget.description}\n\nPeringatan: Data yang dihapus tidak bisa dikembalikan.`}
+            confirmLabel="Ya, Hapus"
+            onConfirm={konfirmasiHapusTransaksi}
+            onCancel={() => setDeleteTarget(null)}
+          />
+        </Suspense>
+      )}
 
       <AppFooter year={2026} />
     </div>

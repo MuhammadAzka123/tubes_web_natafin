@@ -1,18 +1,11 @@
+import { formatTanggal } from '../utils/formatTanggal.js'
+
 function formatRupiah(nominal) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
     maximumFractionDigits: 0,
   }).format(nominal)
-}
-
-function formatTanggal(tanggal) {
-  const [tahun, bulan, hari] = tanggal.split('-').map(Number)
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(tahun, bulan - 1, hari))
 }
 
 function TransactionItem({

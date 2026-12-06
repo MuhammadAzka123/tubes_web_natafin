@@ -4,7 +4,7 @@
 
 NataFin adalah aplikasi web pengelolaan keuangan pribadi yang dirancang untuk membantu pengguna mencatat pemasukan dan pengeluaran, memantau tabungan, serta melihat ringkasan kondisi keuangan.
 
-Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pemrograman Web. Pengembangan dimulai menggunakan HTML, CSS, JavaScript, dan jQuery, kemudian dilanjutkan menggunakan React untuk menerapkan konsep component-based development dan konsumsi Mock API. Pada Minggu 9, aplikasi dilengkapi dengan backend menggunakan NestJS. Selanjutnya, pada Minggu 10, backend diintegrasikan dengan PostgreSQL menggunakan Prisma ORM agar data transaksi tersimpan secara permanen. Pada Minggu 11, ditambahkan autentikasi JWT dan keamanan dasar pada aplikasi.
+Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pemrograman Web. Pengembangan dimulai menggunakan HTML, CSS, JavaScript, dan jQuery, kemudian dilanjutkan menggunakan React untuk menerapkan konsep component-based development dan konsumsi Mock API. Pada Minggu 9, aplikasi dilengkapi dengan backend menggunakan NestJS. Selanjutnya, pada Minggu 10, backend diintegrasikan dengan PostgreSQL menggunakan Prisma ORM agar data transaksi tersimpan secara permanen. Pada Minggu 11, ditambahkan autentikasi JWT dan keamanan dasar pada aplikasi. Pada Minggu 12, diterapkan unit testing dan optimisasi performa pada frontend NataFin.
 
 ## Fitur Aplikasi
 
@@ -14,6 +14,7 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - **Ringkasan Keuangan:** Menampilkan total pemasukan, total pengeluaran, sisa saldo, dan jumlah transaksi.
 - **Pencarian Transaksi:** Mencari transaksi berdasarkan keterangan, kategori, atau tanggal.
 - **Filter Transaksi:** Menampilkan transaksi berdasarkan jenis pemasukan atau pengeluaran.
+- **Pagination Transaksi:** Membatasi jumlah transaksi yang ditampilkan menjadi maksimal lima transaksi per halaman.
 - **Detail Keuangan:** Menampilkan ringkasan transaksi dan informasi kategori pengeluaran pada pengembangan awal.
 - **Target Tabungan:** Menampilkan informasi target tabungan pada pengembangan awal.
 - **Validasi Form:** Memeriksa kelengkapan data sebelum transaksi diproses.
@@ -29,6 +30,9 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - **Proteksi Endpoint:** Melindungi endpoint transaksi menggunakan JWT Guard.
 - **Keamanan Dasar:** Menggunakan Helmet, validasi DTO, dan Prisma ORM untuk membantu menjaga keamanan aplikasi.
 - **Logout:** Menghapus access token dari penyimpanan browser dan mengakhiri sesi login pada frontend.
+- **Unit Testing:** Menguji fungsi JavaScript menggunakan Vitest.
+- **Optimisasi Performa:** Menerapkan useMemo, pagination, lazy loading, code splitting, dan optimisasi pemuatan Google Fonts.
+- **Audit Performa:** Mengukur performa aplikasi menggunakan Chrome DevTools Lighthouse.
 
 ## Teknologi yang Digunakan
 
@@ -79,6 +83,17 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - class-validator
 - React localStorage
 
+### Testing dan Optimisasi Performa (Minggu 12)
+
+- Vitest
+- React useMemo
+- React.lazy
+- React Suspense
+- Code Splitting
+- Pagination
+- Google Fonts Preconnect
+- Chrome DevTools Lighthouse
+
 ## Struktur Folder
 
 ```text
@@ -99,7 +114,8 @@ tubes_web_natafin/
 │       ├── minggu-7/
 │       ├── minggu-9/
 │       ├── minggu-10/
-│       └── minggu-11/
+│       ├── minggu-11/
+│       └── minggu-12/
 │
 ├── pages/
 │   ├── akun/
@@ -110,9 +126,18 @@ tubes_web_natafin/
 │   ├── public/
 │   ├── src/
 │   │   ├── components/
+│   │   ├── utils/
+│   │   │   ├── formatTransaksi.js
+│   │   │   ├── formatTransaksi.test.js
+│   │   │   ├── hitungRingkasan.js
+│   │   │   ├── hitungRingkasan.test.js
+│   │   │   ├── formatTanggal.js
+│   │   │   └── formatTanggal.test.js
 │   │   ├── App.jsx
-│   │   └── App.css
+│   │   ├── App.css
+│   │   └── index.css
 │   ├── db.json
+│   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
 │   └── vite.config.js
@@ -399,6 +424,147 @@ Dokumentasi pengerjaan Minggu 11 disimpan pada folder:
 
 Screenshot meliputi proses Register dan Login, pengujian JWT, akses tanpa token, password hash, security header, serta pengujian CRUD dengan JWT.
 
+## Implementasi Testing dan Optimisasi Performa (Minggu 12)
+
+Pada Minggu 12, NataFin dikembangkan lebih lanjut dengan menerapkan unit testing dan optimisasi performa pada frontend React. Pengujian dilakukan menggunakan Vitest, sedangkan optimisasi dilakukan untuk meningkatkan efisiensi pemrosesan data dan pemuatan komponen aplikasi.
+
+### Unit Testing dengan Vitest
+
+Vitest digunakan untuk menguji tiga fungsi JavaScript murni yang memiliki logika penting pada aplikasi NataFin.
+
+Pengujian mengikuti pola Arrange-Act-Assert (AAA), yaitu menyiapkan data pengujian, menjalankan fungsi yang diuji, dan memeriksa hasilnya.
+
+Tiga fungsi yang diuji adalah:
+
+| Fungsi | Deskripsi | Jumlah Test |
+|---|---|---|
+| `formatTransaksi()` | Mengubah struktur data transaksi API menjadi format yang digunakan frontend. | 3 |
+| `hitungRingkasan()` | Menghitung total pemasukan, pengeluaran, saldo, dan jumlah transaksi. | 3 |
+| `formatTanggal()` | Mengubah tanggal menjadi format tampilan Indonesia serta menangani input tanggal tidak valid. | 3 |
+| **Total** | | **9** |
+
+### Kontrak Fungsi
+
+Kontrak fungsi yang diterapkan dalam pengujian:
+
+- **formatTransaksi():** Menerima data transaksi berbentuk object dan mengubahnya menjadi struktur data frontend. Input berupa null, array, atau tipe data yang bukan object ditolak.
+- **hitungRingkasan():** Menerima array transaksi dan menghasilkan perhitungan pemasukan, pengeluaran, saldo, serta jumlah transaksi. Input yang bukan array ditolak.
+- **formatTanggal():** Menerima tanggal dengan format `YYYY-MM-DD` dan menghasilkan format tanggal Indonesia. Input bukan string, format yang salah, dan tanggal kalender tidak valid ditolak.
+
+### Hasil Unit Testing
+
+Pengujian dilakukan pada tiga file test menggunakan Vitest.
+
+| File Pengujian | Skenario | Hasil |
+|---|---|---|
+| `formatTransaksi.test.js` | Pemasukan, pengeluaran, dan data tidak valid | 3/3 Lulus |
+| `hitungRingkasan.test.js` | Perhitungan normal, transaksi kosong, dan input tidak valid | 3/3 Lulus |
+| `formatTanggal.test.js` | Format tanggal, tanggal tidak valid, dan input bukan string | 3/3 Lulus |
+| **Total** | **9 test case** | **9/9 Lulus** |
+
+Seluruh unit test berhasil dijalankan menggunakan perintah:
+
+`npm run test`
+
+### Optimisasi Performa
+
+Beberapa optimisasi diterapkan pada frontend NataFin untuk meningkatkan efisiensi aplikasi.
+
+**1. Memoization dengan useMemo**
+
+Hook `useMemo` diterapkan pada komponen `SummaryCards.jsx` untuk menyimpan hasil perhitungan ringkasan keuangan selama data transaksi tidak berubah.
+
+Dengan demikian, perhitungan pemasukan, pengeluaran, saldo, dan jumlah transaksi tidak perlu dilakukan ulang ketika komponen dirender kembali dengan referensi data transaksi yang sama.
+
+**2. Pagination Daftar Transaksi**
+
+Pagination diterapkan pada komponen `TransactionList.jsx` untuk membatasi jumlah transaksi yang ditampilkan menjadi maksimal lima transaksi per halaman.
+
+Fitur ini menggunakan state React untuk mengatur halaman aktif serta tombol Sebelumnya dan Selanjutnya untuk navigasi.
+
+**3. Lazy Loading dan Code Splitting**
+
+React `lazy()` dan `Suspense` digunakan untuk memisahkan pemuatan komponen `ConfirmDialog.jsx` dan `MockApiPanel.jsx`.
+
+Komponen `MockApiPanel` hanya dimuat ketika pengguna memilih untuk menampilkan panel Contoh Transaksi.
+
+Penerapan ini membantu memisahkan beberapa komponen menjadi chunk JavaScript terpisah sehingga tidak seluruh komponen harus dimuat sebagai bagian dari bundle utama.
+
+**4. Optimisasi Pemuatan Google Fonts**
+
+Pemanggilan Google Fonts dipindahkan dari CSS `@import` ke elemen `link` pada `index.html`.
+
+Atribut `preconnect` ditambahkan untuk memulai koneksi lebih awal ke server Google Fonts.
+
+Optimisasi ini dilakukan untuk membantu mempercepat proses koneksi dan pemuatan resource font.
+
+### Hasil Pengujian Setelah Optimisasi
+
+Setelah optimisasi diterapkan, dilakukan pengujian ulang untuk memastikan aplikasi tetap berjalan dengan baik.
+
+| Pengujian | Hasil |
+|---|---|
+| Unit Testing | 9/9 test berhasil |
+| ESLint | Berhasil tanpa error |
+| Vite Production Build | Berhasil |
+| Pagination | Berhasil |
+| Dialog Konfirmasi Transaksi | Berhasil |
+| Lazy Loading Komponen | Berhasil |
+| Tampilan Desktop dan Mobile | Berhasil |
+
+### Analisis Performa dengan Lighthouse
+
+Audit performa dilakukan menggunakan Chrome DevTools Lighthouse pada halaman NataFin.
+
+Pengukuran dilakukan pada Vite Development Server dengan alamat `http://localhost:5173`, menggunakan konfigurasi Desktop, Performance, dan Navigation yang sama untuk pengujian sebelum dan sesudah optimisasi.
+
+#### Perbandingan Skor Performance
+
+| Metrics | Sebelum Optimisasi | Sesudah Optimisasi |
+|---|---:|---:|
+| Performance Score | 56 | 71 |
+| First Contentful Paint (FCP) | 4,4 s | 1,9 s |
+| Largest Contentful Paint (LCP) | 8,3 s | 3,4 s |
+| Total Blocking Time (TBT) | 0 ms | 0 ms |
+| Cumulative Layout Shift (CLS) | 0,012 | 0,020 |
+| Speed Index | 4,4 s | 1,9 s |
+
+Skor Performance meningkat sebanyak 15 poin, dari 56 menjadi 71.
+
+FCP, LCP, dan Speed Index mengalami penurunan waktu pemuatan. Sementara itu, TBT tetap 0 ms dan CLS mengalami sedikit peningkatan dari 0,012 menjadi 0,020 sehingga tetap perlu diperhatikan.
+
+Hasil pengukuran dapat bervariasi bergantung pada kondisi perangkat, jaringan, dan lingkungan pengujian.
+
+#### Rekomendasi Lighthouse
+
+Berdasarkan hasil audit Lighthouse setelah optimisasi, beberapa rekomendasi yang masih ditampilkan antara lain:
+
+- **Render-blocking requests:** Menunjukkan resource yang berpotensi menghambat proses rendering halaman.
+- **Minify JavaScript:** Menunjukkan peluang pengurangan ukuran JavaScript.
+- **Reduce unused JavaScript:** Menunjukkan adanya JavaScript yang tidak digunakan pada proses pemuatan halaman.
+- **Avoid enormous network payloads:** Menunjukkan peluang pengurangan total ukuran resource yang dikirim melalui jaringan.
+
+Temuan tersebut menjadi bahan evaluasi untuk pengembangan dan optimisasi performa selanjutnya.
+
+### Dokumentasi Screenshot
+
+Dokumentasi pengerjaan Minggu 12 disimpan pada folder:
+
+`docs/screenshots/minggu-12/`
+
+Screenshot meliputi:
+
+- Pengujian unit test fungsi `formatTransaksi()`.
+- Pengujian unit test fungsi `hitungRingkasan()`.
+- Pengujian unit test fungsi `formatTanggal()`.
+- Hasil seluruh unit test.
+- Skor dan rekomendasi Lighthouse sebelum optimisasi.
+- Tampilan pagination pada halaman pertama, kedua, dan ketiga.
+- Hasil pengujian unit test setelah optimisasi.
+- Hasil ESLint dan production build.
+- Skor dan rekomendasi Lighthouse setelah optimisasi.
+- Tampilan aplikasi NataFin pada desktop dan mobile.
+
 ## Cara Menjalankan Aplikasi
 
 Untuk menjalankan versi React dan backend NestJS, gunakan tiga terminal berbeda.
@@ -408,6 +574,8 @@ Untuk menjalankan versi React dan backend NestJS, gunakan tiga terminal berbeda.
 Pastikan PostgreSQL sudah terinstal dan layanan database sedang berjalan.
 
 Buat database dengan nama:
+
+`natafin_db`
 
 ```sql
 CREATE DATABASE natafin_db;
@@ -474,6 +642,38 @@ Aplikasi React berjalan pada port `5173`.
 
 Ketiga server perlu berjalan bersamaan agar fitur Mock API dan integrasi frontend-backend dapat digunakan.
 
+### Menjalankan Unit Testing dan Validasi Frontend
+
+Masuk ke folder `natafin-react`:
+
+```bash
+cd natafin-react
+```
+
+Install dependency apabila belum dilakukan:
+
+```bash
+npm install
+```
+
+Jalankan seluruh unit test menggunakan Vitest:
+
+```bash
+npm run test
+```
+
+Jalankan ESLint untuk memeriksa kualitas kode:
+
+```bash
+npm run lint
+```
+
+Jalankan production build untuk memastikan aplikasi dapat dikompilasi:
+
+```bash
+npm run build
+```
+
 ### Alamat Aplikasi dan API
 
 | Layanan | Alamat |
@@ -499,7 +699,8 @@ docs/screenshots/
 ├── minggu-7/
 ├── minggu-9/
 ├── minggu-10/
-└── minggu-11/
+├── minggu-11/
+└── minggu-12/
 ```
 
 Dokumentasi meliputi:
@@ -511,6 +712,7 @@ Dokumentasi meliputi:
 - **Minggu 9:** Setup backend NestJS, struktur resource Transactions, pengujian REST API, validasi data, dan integrasi frontend dengan backend.
 - **Minggu 10:** Implementasi PostgreSQL, Prisma ORM, migrasi database, pengujian CRUD, persistensi data, serta dokumentasi tampilan desktop dan mobile.
 - **Minggu 11:** Implementasi JWT Authentication, bcrypt, proteksi endpoint, Helmet Security Header, dan pengujian CRUD menggunakan JWT.
+- **Minggu 12:** Implementasi unit testing menggunakan Vitest, optimisasi performa dengan useMemo, pagination, lazy loading, optimisasi pemuatan Google Fonts, serta perbandingan hasil audit Lighthouse sebelum dan sesudah optimisasi.
 
 Screenshot disimpan langsung di dalam folder masing-masing minggu dan dapat dilihat melalui repository GitHub.
 

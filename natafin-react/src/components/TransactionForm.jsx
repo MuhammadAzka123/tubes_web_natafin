@@ -1,5 +1,8 @@
-import { useState } from 'react'
-import ConfirmDialog from './ConfirmDialog.jsx'
+import { lazy, Suspense, useState } from 'react'
+
+const ConfirmDialog = lazy(
+  () => import('./ConfirmDialog.jsx')
+)
 
 function tanggalHariIni() {
   const hariIni = new Date()
@@ -278,20 +281,26 @@ function TransactionForm({
         </div>
       </form>
 
-      <ConfirmDialog
-        open={confirmOpen}
-        title={dialogTitle}
-        message={
-          pendingTransaction
-            ? buatRingkasan(pendingTransaction)
-            : ''
-        }
-        confirmLabel={
-          editingTransaction ? 'Ya, Simpan' : 'Ya, Tambahkan'
-        }
-        onConfirm={konfirmasiTransaksi}
-        onCancel={tutupKonfirmasi}
-      />
+
+      {confirmOpen && (
+        <Suspense fallback={null}>
+          <ConfirmDialog
+            open={confirmOpen}
+            title={dialogTitle}
+            message={
+              pendingTransaction
+                ? buatRingkasan(pendingTransaction)
+                : ''
+            }
+            confirmLabel={
+              editingTransaction ? 'Ya, Simpan' : 'Ya, Tambahkan'
+            }
+            onConfirm={konfirmasiTransaksi}
+            onCancel={tutupKonfirmasi}
+          />
+        </Suspense>
+      )}
+
     </>
   )
 }

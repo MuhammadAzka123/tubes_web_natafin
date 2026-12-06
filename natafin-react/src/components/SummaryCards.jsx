@@ -1,4 +1,6 @@
+import { useMemo } from 'react'
 import SummaryCard from './SummaryCard.jsx'
+import { hitungRingkasan } from '../utils/hitungRingkasan.js'
 
 function formatRupiah(nominal) {
   return new Intl.NumberFormat('id-ID', {
@@ -9,18 +11,20 @@ function formatRupiah(nominal) {
 }
 
 function SummaryCards({ transactions }) {
-  const pemasukan = transactions
-    .filter((transaksi) => transaksi.type === 'pemasukan')
-    .reduce((total, transaksi) => total + transaksi.amount, 0)
-
-  const pengeluaran = transactions
-    .filter((transaksi) => transaksi.type === 'pengeluaran')
-    .reduce((total, transaksi) => total + transaksi.amount, 0)
+  const {
+    pemasukan,
+    pengeluaran,
+    saldo,
+    jumlahTransaksi,
+  } = useMemo(
+    () => hitungRingkasan(transactions),
+    [transactions],
+  )
 
   const ringkasan = [
     {
       label: 'Sisa Saldo',
-      value: formatRupiah(pemasukan - pengeluaran),
+      value: formatRupiah(saldo),
       tone: 'balance',
     },
     {
@@ -35,7 +39,7 @@ function SummaryCards({ transactions }) {
     },
     {
       label: 'Jumlah Transaksi',
-      value: String(transactions.length),
+      value: String(jumlahTransaksi),
       tone: 'count',
     },
   ]
