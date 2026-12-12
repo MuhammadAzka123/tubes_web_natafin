@@ -4,7 +4,7 @@
 
 NataFin adalah aplikasi web pengelolaan keuangan pribadi yang dirancang untuk membantu pengguna mencatat pemasukan dan pengeluaran, memantau tabungan, serta melihat ringkasan kondisi keuangan.
 
-Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pemrograman Web. Pengembangan dimulai menggunakan HTML, CSS, JavaScript, dan jQuery, kemudian dilanjutkan menggunakan React untuk menerapkan konsep component-based development dan konsumsi Mock API. Pada Minggu 9, aplikasi dilengkapi dengan backend menggunakan NestJS. Selanjutnya, pada Minggu 10, backend diintegrasikan dengan PostgreSQL menggunakan Prisma ORM agar data transaksi tersimpan secara permanen. Pada Minggu 11, ditambahkan autentikasi JWT dan keamanan dasar pada aplikasi. Pada Minggu 12, diterapkan unit testing dan optimisasi performa pada frontend NataFin.
+Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pemrograman Web. Pengembangan dimulai menggunakan HTML, CSS, JavaScript, dan jQuery, kemudian dilanjutkan menggunakan React untuk menerapkan konsep component-based development dan konsumsi Mock API. Pada Minggu 9, aplikasi dilengkapi dengan backend menggunakan NestJS. Selanjutnya, pada Minggu 10, backend diintegrasikan dengan PostgreSQL menggunakan Prisma ORM agar data transaksi tersimpan secara permanen. Pada Minggu 11, ditambahkan autentikasi JWT dan keamanan dasar pada aplikasi. Pada Minggu 12, diterapkan unit testing dan optimisasi performa pada frontend NataFin. Pada Minggu 13, ditambahkan fitur integrasi layanan kecerdasan buatan (AI) menggunakan Groq API untuk mengubah deskripsi transaksi dalam bahasa alami menjadi draft transaksi terstruktur yang dapat diperiksa dan dikonfirmasi pengguna sebelum disimpan.
 
 ## Fitur Aplikasi
 
@@ -33,6 +33,14 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - **Unit Testing:** Menguji fungsi JavaScript menggunakan Vitest.
 - **Optimisasi Performa:** Menerapkan useMemo, pagination, lazy loading, code splitting, dan optimisasi pemuatan Google Fonts.
 - **Audit Performa:** Mengukur performa aplikasi menggunakan Chrome DevTools Lighthouse.
+- **Catat Transaksi dengan AI:** Mengubah deskripsi transaksi dalam bahasa alami menjadi draft transaksi terstruktur.
+- **Integrasi Groq API:** Menghubungkan frontend React dengan layanan AI melalui backend NestJS.
+- **Validasi Input AI:** Memvalidasi teks transaksi menggunakan DTO sebelum dikirim ke layanan AI.
+- **Normalisasi Output AI:** Memeriksa struktur dan tipe data hasil AI sebelum dikirimkan ke frontend.
+- **Human-In-The-Loop:** Memungkinkan pengguna memeriksa dan memperbaiki draft AI sebelum menyimpan transaksi.
+- **Proteksi Endpoint AI:** Menggunakan JWT Guard untuk membatasi akses endpoint AI.
+- **Rate Limiting AI:** Membatasi permintaan AI maksimal lima kali dalam 60 detik per alamat IP.
+- **Penanganan Error AI:** Menangani kegagalan layanan AI atau API Key yang tidak valid tanpa menghentikan backend.
 
 ## Teknologi yang Digunakan
 
@@ -68,7 +76,7 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 ### Integrasi Database (Minggu 10)
 
 - PostgreSQL 18
-- Prisma ORM 7.10.1
+- Prisma ORM
 - Prisma Client
 - PostgreSQL Driver Adapter
 - MUI Dialog
@@ -94,6 +102,19 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - Google Fonts Preconnect
 - Chrome DevTools Lighthouse
 
+### Integrasi AI Berbasis API (Minggu 13)
+
+- Groq API
+- Large Language Model (LLM)
+- NestJS
+- React
+- TypeScript
+- JWT Authentication
+- DTO Validation
+- @nestjs/throttler
+- Human-In-The-Loop
+- JSON Structured Output
+
 ## Struktur Folder
 
 ```text
@@ -115,7 +136,8 @@ tubes_web_natafin/
 │       ├── minggu-9/
 │       ├── minggu-10/
 │       ├── minggu-11/
-│       └── minggu-12/
+│       ├── minggu-12/
+│       └── minggu-13/
 │
 ├── pages/
 │   ├── akun/
@@ -126,6 +148,7 @@ tubes_web_natafin/
 │   ├── public/
 │   ├── src/
 │   │   ├── components/
+│   │   │   └── AITransactionComposer.jsx
 │   │   ├── utils/
 │   │   │   ├── formatTransaksi.js
 │   │   │   ├── formatTransaksi.test.js
@@ -166,6 +189,14 @@ tubes_web_natafin/
 │   │   │   ├── transactions.controller.ts
 │   │   │   ├── transactions.module.ts
 │   │   │   └── transactions.service.ts
+│   │   ├── ai/
+│   │   │   ├── dto/
+│   │   │   │   └── parse-transaction.dto.ts
+│   │   │   ├── interfaces/
+│   │   │   │   └── parsed-transaction.interface.ts
+│   │   │   ├── ai.controller.ts
+│   │   │   ├── ai.module.ts
+│   │   │   └── ai.service.ts
 │   │   ├── app.module.ts
 │   │   └── main.ts
 │   ├── test/
@@ -183,7 +214,7 @@ tubes_web_natafin/
 
 Folder `src/generated/prisma/` merupakan hasil generate Prisma Client. Folder tersebut dapat dibuat kembali menggunakan perintah Prisma Generate dan tidak perlu disimpan di GitHub.
 
-File `.env` berisi konfigurasi koneksi database dan JWT Secret sehingga tidak disertakan dalam repository.
+File `.env` berisi konfigurasi koneksi database, JWT Secret, dan Groq API Key sehingga tidak disertakan dalam repository.
 
 ## Implementasi JavaScript dan jQuery (Minggu 5)
 
@@ -358,7 +389,7 @@ Pada pengembangan antarmuka, dilakukan beberapa penyempurnaan:
 | GET transaksi berdasarkan ID | HTTP 200 |
 | POST tambah transaksi | HTTP 201 |
 | PATCH ubah transaksi | HTTP 200 |
-| DELETE transaksi | HTTP 200 |
+| DELETE hapus transaksi | HTTP 200 |
 | Validasi data tidak valid | HTTP 400 |
 | Transaksi duplikat | HTTP 409 |
 | Transaksi tidak ditemukan | HTTP 404 |
@@ -565,6 +596,136 @@ Screenshot meliputi:
 - Skor dan rekomendasi Lighthouse setelah optimisasi.
 - Tampilan aplikasi NataFin pada desktop dan mobile.
 
+## Implementasi Integrasi AI Berbasis API (Minggu 13)
+
+Pada Minggu 13, NataFin dikembangkan dengan menambahkan fitur **Catat Transaksi dengan AI**. Fitur ini menggunakan Groq API untuk mengubah deskripsi transaksi dalam bahasa alami menjadi data transaksi terstruktur.
+
+### Arsitektur Integrasi AI
+
+Integrasi AI menggunakan backend NestJS sebagai perantara antara frontend React dan layanan Groq API. Backend berfungsi sebagai perantara agar API Key tidak ditempatkan secara langsung pada frontend.
+
+Alur komunikasi aplikasi:
+
+1. Pengguna memasukkan deskripsi transaksi pada frontend React.
+2. Frontend mengirimkan teks transaksi ke backend melalui endpoint AI dengan autentikasi JWT.
+3. Backend memvalidasi input menggunakan DTO.
+4. Backend mengirimkan permintaan ke Groq API menggunakan API Key yang disimpan pada environment variable backend.
+5. Hasil dari layanan AI diproses dan dinormalisasi oleh backend.
+6. Backend mengirimkan hasil berupa data transaksi terstruktur ke frontend.
+7. Pengguna memeriksa draft transaksi dan mengonfirmasi penyimpanan melalui form transaksi.
+
+### Fitur Catat Transaksi dengan AI
+
+Pengguna dapat memasukkan deskripsi transaksi menggunakan bahasa alami.
+
+Contoh input:
+
+`Tadi saya beli nasi goreng seharga 25 ribu hari ini`
+
+Hasil pemrosesan AI disusun ke dalam struktur data transaksi yang terdiri dari:
+
+- `description`: Keterangan transaksi.
+- `amount`: Nominal transaksi.
+- `category`: Jenis transaksi berupa `income` atau `expense`.
+- `category_name`: Nama kategori transaksi.
+- `transaction_date`: Tanggal transaksi.
+
+Hasil tersebut ditampilkan sebagai draft transaksi dan tidak langsung disimpan ke database.
+
+### Endpoint AI
+
+Backend menyediakan endpoint:
+
+`POST http://localhost:3000/ai/parse-transaction`
+
+Endpoint digunakan untuk mengirimkan teks transaksi ke layanan AI dan menerima hasil pemrosesan dalam bentuk JSON.
+
+Endpoint dilindungi menggunakan JWT Guard sehingga hanya pengguna dengan access token yang valid yang dapat mengaksesnya.
+
+Contoh body request:
+
+```json
+{
+  "text": "Tadi saya beli nasi goreng seharga 25 ribu hari ini"
+}
+```
+
+Contoh header autentikasi:
+
+`Authorization: Bearer REDACTED`
+
+### Validasi dan Keamanan
+
+Beberapa mekanisme validasi dan keamanan yang diterapkan:
+
+- **JWT Guard:** Membatasi akses endpoint AI berdasarkan autentikasi pengguna.
+- **DTO Validation:** Memastikan teks transaksi berupa string dengan panjang minimal 3 dan maksimal 500 karakter.
+- **Output Normalization:** Memeriksa struktur, tipe data, dan nilai hasil AI sebelum dikirim ke frontend. Nilai yang tidak sesuai ditangani menggunakan nilai fallback.
+- **Prompt Injection Handling:** Menambahkan pemeriksaan pola input tertentu untuk menangani percobaan prompt injection sederhana. Pemeriksaan ini berbasis pola dan tidak menjamin seluruh bentuk prompt injection dapat dicegah.
+- **Rate Limiting:** Membatasi permintaan endpoint AI sebanyak lima kali dalam 60 detik per alamat IP.
+- **API Key Protection:** Menyimpan kredensial Groq pada environment variable backend dan tidak meletakkannya di frontend.
+- **Error Handling:** Menangani kegagalan layanan AI, termasuk API Key yang tidak valid, dengan pesan error terkontrol tanpa menghentikan server backend.
+- **Batas Pemrosesan:** Menggunakan batas token output dan timeout pada permintaan ke layanan AI.
+
+### Human-In-The-Loop
+
+Fitur AI menerapkan pendekatan **Human-In-The-Loop**, yaitu pengguna tetap memiliki kendali terhadap hasil yang dihasilkan oleh AI.
+
+Hasil pemrosesan AI tidak langsung disimpan ke database. Sistem terlebih dahulu menampilkan draft transaksi pada form agar pengguna dapat memeriksa dan memperbaiki data yang dihasilkan.
+
+Transaksi baru disimpan setelah pengguna menekan tombol tambah transaksi dan menyetujui dialog konfirmasi.
+
+Pendekatan ini diterapkan untuk mengurangi risiko kesalahan interpretasi AI terhadap deskripsi transaksi.
+
+### Hasil Pengujian
+
+Pengujian integrasi AI dilakukan menggunakan Postman dan browser.
+
+| Pengujian | Hasil |
+|---|---|
+| Akses endpoint tanpa JWT | HTTP 401 |
+| Generate draft transaksi menggunakan AI | Berhasil |
+| Validasi input DTO | HTTP 400 |
+| Pengujian pola prompt injection sederhana | Berhasil ditangani |
+| API Key tidak valid | HTTP 502 |
+| Rate limiting setelah batas permintaan | HTTP 429 |
+| Pengisian draft AI ke form transaksi | Berhasil |
+| Konfirmasi sebelum menyimpan transaksi | Berhasil |
+| Penyimpanan transaksi ke database | Berhasil |
+
+### Risiko Keamanan LLM dan Mitigasi
+
+Implementasi AI memperhatikan beberapa risiko berdasarkan OWASP Top 10 for LLM Applications:
+
+- **LLM01 - Prompt Injection:** Menggunakan instruksi sistem, pemeriksaan pola input tertentu, dan validasi hasil pemrosesan AI. Pemeriksaan pola hanya menangani contoh sederhana dan tidak menjamin seluruh prompt injection dapat dicegah.
+- **LLM05 - Improper Output Handling:** Melakukan parsing, normalisasi, dan pemeriksaan struktur serta tipe data output AI sebelum hasil digunakan aplikasi.
+- **LLM10 - Unbounded Consumption:** Menerapkan rate limiting, batas panjang input, batas token output, dan timeout permintaan.
+
+### Keputusan Desain
+
+Salah satu keputusan desain adalah menerapkan Human-In-The-Loop daripada menyimpan hasil AI secara otomatis.
+
+Keputusan ini diambil karena hasil interpretasi AI belum tentu selalu sesuai dengan maksud pengguna. Dengan menampilkan draft terlebih dahulu, pengguna dapat memeriksa dan memperbaiki informasi transaksi sebelum menyimpannya.
+
+### Dokumentasi Screenshot
+
+Dokumentasi pengerjaan Minggu 13 disimpan pada folder:
+
+`docs/screenshots/minggu-13/`
+
+Screenshot meliputi:
+
+- Pengujian JWT Guard.
+- Pengujian endpoint AI.
+- Validasi DTO.
+- Penanganan prompt injection sederhana.
+- Pengujian API Key tidak valid.
+- Hasil generate draft transaksi.
+- Pengisian draft AI ke form transaksi.
+- Konfirmasi penyimpanan transaksi.
+- Hasil penyimpanan transaksi.
+- Pengujian rate limiting.
+
 ## Cara Menjalankan Aplikasi
 
 Untuk menjalankan versi React dan backend NestJS, gunakan tiga terminal berbeda.
@@ -593,14 +754,23 @@ npm install
 Buat file `.env` di dalam folder `natafin-backend` dan isi dengan konfigurasi berikut:
 
 ```env
-DATABASE_URL="postgresql://postgres:PASSWORD_POSTGRES@localhost:5432/natafin_db?schema=public"
-JWT_SECRET="GANTI_DENGAN_SECRET_RANDOM_MINIMAL_32_KARAKTER"
+DATABASE_URL="postgresql://postgres:REDACTED@localhost:5432/natafin_db?schema=public"
+JWT_SECRET="REDACTED"
 JWT_EXPIRES_IN="1d"
+GROQ_API_KEY="REDACTED"
+GROQ_MODEL="openai/gpt-oss-120b"
 ```
 
-Sesuaikan `PASSWORD_POSTGRES` dengan password PostgreSQL pada komputer masing-masing.
+Ganti setiap nilai `REDACTED` dengan kredensial milik masing-masing pengguna pada file `.env` lokal.
 
-Buat JWT Secret yang kuat dan jangan membagikan atau mengunggah file `.env` ke repository publik.
+Pastikan:
+
+- `DATABASE_URL` sesuai dengan konfigurasi PostgreSQL lokal.
+- `JWT_SECRET` menggunakan secret yang kuat.
+- `GROQ_API_KEY` menggunakan API Key Groq yang valid.
+- `GROQ_MODEL` menggunakan model yang tersedia pada akun Groq.
+
+Jangan membagikan atau mengunggah file `.env` ke repository publik. API Key Groq hanya digunakan oleh backend dan tidak boleh ditempatkan pada kode frontend.
 
 Jalankan migrasi dan generate Prisma Client:
 
@@ -684,6 +854,7 @@ npm run build
 | JSON Server | `http://localhost:3001/transactions` |
 | Auth Register | `http://localhost:3000/auth/register` |
 | Auth Login | `http://localhost:3000/auth/login` |
+| AI Parse Transaction | `http://localhost:3000/ai/parse-transaction` |
 
 ## Dokumentasi Screenshot
 
@@ -700,7 +871,8 @@ docs/screenshots/
 ├── minggu-9/
 ├── minggu-10/
 ├── minggu-11/
-└── minggu-12/
+├── minggu-12/
+└── minggu-13/
 ```
 
 Dokumentasi meliputi:
@@ -713,6 +885,7 @@ Dokumentasi meliputi:
 - **Minggu 10:** Implementasi PostgreSQL, Prisma ORM, migrasi database, pengujian CRUD, persistensi data, serta dokumentasi tampilan desktop dan mobile.
 - **Minggu 11:** Implementasi JWT Authentication, bcrypt, proteksi endpoint, Helmet Security Header, dan pengujian CRUD menggunakan JWT.
 - **Minggu 12:** Implementasi unit testing menggunakan Vitest, optimisasi performa dengan useMemo, pagination, lazy loading, optimisasi pemuatan Google Fonts, serta perbandingan hasil audit Lighthouse sebelum dan sesudah optimisasi.
+- **Minggu 13:** Implementasi integrasi Groq API, validasi DTO, JWT Guard, normalisasi output AI, Human-In-The-Loop, penanganan prompt injection sederhana, dan rate limiting.
 
 Screenshot disimpan langsung di dalam folder masing-masing minggu dan dapat dilihat melalui repository GitHub.
 
