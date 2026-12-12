@@ -1,34 +1,32 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from "react";
 
-const ConfirmDialog = lazy(
-  () => import('./ConfirmDialog.jsx')
-)
+const ConfirmDialog = lazy(() => import("./ConfirmDialog.jsx"));
 
 function tanggalHariIni() {
-  const hariIni = new Date()
-  const tahun = hariIni.getFullYear()
-  const bulan = String(hariIni.getMonth() + 1).padStart(2, '0')
-  const tanggal = String(hariIni.getDate()).padStart(2, '0')
+  const hariIni = new Date();
+  const tahun = hariIni.getFullYear();
+  const bulan = String(hariIni.getMonth() + 1).padStart(2, "0");
+  const tanggal = String(hariIni.getDate()).padStart(2, "0");
 
-  return `${tahun}-${bulan}-${tanggal}`
+  return `${tahun}-${bulan}-${tanggal}`;
 }
 
 function formatRupiah(nominal) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
     maximumFractionDigits: 0,
-  }).format(nominal)
+  }).format(nominal);
 }
 
 function formatTanggalKonfirmasi(tanggal) {
-  const [tahun, bulan, hari] = tanggal.split('-').map(Number)
+  const [tahun, bulan, hari] = tanggal.split("-").map(Number);
 
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(tahun, bulan - 1, hari))
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(tahun, bulan - 1, hari));
 }
 
 function buatRingkasan(dataTransaksi) {
@@ -36,115 +34,118 @@ function buatRingkasan(dataTransaksi) {
     `Keterangan: ${dataTransaksi.description}`,
     `Nominal: ${formatRupiah(dataTransaksi.amount)}`,
     `Tanggal: ${formatTanggalKonfirmasi(dataTransaksi.date)}`,
-  ].join('\n')
+  ].join("\n");
 }
 
 const kategoriTransaksi = [
-  'Makanan',
-  'Transportasi',
-  'Pendidikan',
-  'Tagihan',
-  'Belanja',
-  'Hiburan',
-  'Uang Saku',
-  'Gaji',
-  'Lainnya',
-]
+  "Makanan",
+  "Transportasi",
+  "Pendidikan",
+  "Tagihan",
+  "Belanja",
+  "Hiburan",
+  "Uang Saku",
+  "Gaji",
+  "Lainnya",
+];
 
 function TransactionForm({
   onAddTransaction,
   editingTransaction,
   onUpdateTransaction,
   onCancelEdit,
+  draftTransaction,
+  onDraftApplied,
 }) {
-  const [type, setType] = useState(
-    editingTransaction?.type ?? 'pengeluaran',
-  )
+  const [type, setType] = useState(editingTransaction?.type ?? "pengeluaran");
 
   const [category, setCategory] = useState(
-    editingTransaction?.category ?? 'Makanan',
-  )
+    editingTransaction?.category ?? "Makanan",
+  );
 
   const [amount, setAmount] = useState(
-    String(editingTransaction?.amount ?? ''),
-  )
+    String(editingTransaction?.amount ?? ""),
+  );
 
   const [date, setDate] = useState(
     editingTransaction?.date ?? tanggalHariIni(),
-  )
+  );
 
   const [description, setDescription] = useState(
-    editingTransaction?.description ?? '',
-  )
+    editingTransaction?.description ?? "",
+  );
 
-  const [message, setMessage] = useState('')
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const [pendingTransaction, setPendingTransaction] = useState(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [message, setMessage] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingTransaction, setPendingTransaction] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!draftTransaction || editingTransaction) return;
+
+    setType(draftTransaction.type);
+    setCategory(draftTransaction.category);
+    setAmount(String(draftTransaction.amount));
+    setDate(draftTransaction.date);
+    setDescription(draftTransaction.description.slice(0, 100));
+    setMessage("");
+
+    onDraftApplied?.();
+  }, [draftTransaction, editingTransaction, onDraftApplied]);
 
   function resetForm() {
-    setType('pengeluaran')
-    setCategory('Makanan')
-    setAmount('')
-    setDate(tanggalHariIni())
-    setDescription('')
-    setMessage('')
+    setType("pengeluaran");
+    setCategory("Makanan");
+    setAmount("");
+    setDate(tanggalHariIni());
+    setDescription("");
+    setMessage("");
   }
 
   function tutupKonfirmasi() {
-    setConfirmOpen(false)
-    setPendingTransaction(null)
+    setConfirmOpen(false);
+    setPendingTransaction(null);
   }
 
   async function konfirmasiTransaksi() {
-    if (!pendingTransaction || isSubmitting) return
+    if (!pendingTransaction || isSubmitting) return;
 
-    setIsSubmitting(true)
+    setIsSubmitting(true);
 
-    let editBerhasil = false
+    let editBerhasil = false;
 
     try {
       if (editingTransaction) {
-        await onUpdateTransaction(
-          editingTransaction.id,
-          pendingTransaction,
-        )
+        await onUpdateTransaction(editingTransaction.id, pendingTransaction);
 
-        editBerhasil = true
+        editBerhasil = true;
       } else {
-        await onAddTransaction(pendingTransaction)
-        resetForm()
+        await onAddTransaction(pendingTransaction);
+        resetForm();
       }
 
-      setConfirmOpen(false)
-      setPendingTransaction(null)
+      setConfirmOpen(false);
+      setPendingTransaction(null);
     } catch (error) {
-      setMessage(error.message || 'Transaksi gagal diproses.')
+      setMessage(error.message || "Transaksi gagal diproses.");
 
-      setConfirmOpen(false)
-      setPendingTransaction(null)
+      setConfirmOpen(false);
+      setPendingTransaction(null);
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
 
     if (editBerhasil) {
-      onCancelEdit()
+      onCancelEdit();
     }
   }
 
   function handleSubmit(event) {
-    event.preventDefault()
+    event.preventDefault();
 
-    if (
-      !description.trim() ||
-      !amount ||
-      Number(amount) <= 0 ||
-      !date
-    ) {
-      setMessage(
-        'Lengkapi semua kolom dan masukkan nominal lebih dari nol.',
-      )
-      return
+    if (!description.trim() || !amount || Number(amount) <= 0 || !date) {
+      setMessage("Lengkapi semua kolom dan masukkan nominal lebih dari nol.");
+      return;
     }
 
     const dataTransaksi = {
@@ -153,21 +154,21 @@ function TransactionForm({
       amount: Number(amount),
       date,
       description: description.trim(),
-    }
+    };
 
-    setMessage('')
-    setPendingTransaction(dataTransaksi)
-    setConfirmOpen(true)
+    setMessage("");
+    setPendingTransaction(dataTransaksi);
+    setConfirmOpen(true);
   }
 
   function handleCancelEdit() {
-    resetForm()
-    onCancelEdit()
+    resetForm();
+    onCancelEdit();
   }
 
   const dialogTitle = editingTransaction
-    ? 'Simpan perubahan transaksi ini?'
-    : 'Tambahkan transaksi ini?'
+    ? "Simpan perubahan transaksi ini?"
+    : "Tambahkan transaksi ini?";
 
   return (
     <>
@@ -254,9 +255,7 @@ function TransactionForm({
             type="submit"
             disabled={isSubmitting}
           >
-            {editingTransaction
-              ? 'Simpan Perubahan'
-              : 'Tambah Transaksi'}
+            {editingTransaction ? "Simpan Perubahan" : "Tambah Transaksi"}
           </button>
 
           {editingTransaction ? (
@@ -281,28 +280,18 @@ function TransactionForm({
         </div>
       </form>
 
-
-      {confirmOpen && (
-        <Suspense fallback={null}>
-          <ConfirmDialog
-            open={confirmOpen}
-            title={dialogTitle}
-            message={
-              pendingTransaction
-                ? buatRingkasan(pendingTransaction)
-                : ''
-            }
-            confirmLabel={
-              editingTransaction ? 'Ya, Simpan' : 'Ya, Tambahkan'
-            }
-            onConfirm={konfirmasiTransaksi}
-            onCancel={tutupKonfirmasi}
-          />
-        </Suspense>
-      )}
-
+      <Suspense fallback={null}>
+        <ConfirmDialog
+          open={confirmOpen}
+          title={dialogTitle}
+          message={pendingTransaction ? buatRingkasan(pendingTransaction) : ""}
+          confirmLabel={editingTransaction ? "Ya, Simpan" : "Ya, Tambahkan"}
+          onConfirm={konfirmasiTransaksi}
+          onCancel={tutupKonfirmasi}
+        />
+      </Suspense>
     </>
-  )
+  );
 }
 
-export default TransactionForm
+export default TransactionForm;
