@@ -1,6 +1,10 @@
 import { useState } from 'react'
 
-const AI_API_URL = 'http://localhost:3000/ai/parse-transaction'
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:3000'
+).replace(/\/+$/, '')
+
+const AI_API_URL = `${API_BASE_URL}/ai/parse-transaction`
 
 const kategoriTransaksi = [
   'Makanan',

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 
 const ConfirmDialog = lazy(() => import("./ConfirmDialog.jsx"));
 
@@ -55,43 +55,34 @@ function TransactionForm({
   onUpdateTransaction,
   onCancelEdit,
   draftTransaction,
-  onDraftApplied,
 }) {
-  const [type, setType] = useState(editingTransaction?.type ?? "pengeluaran");
+  const initialDraft =
+    draftTransaction && !editingTransaction ? draftTransaction : null;
+
+  const [type, setType] = useState(
+    editingTransaction?.type ?? initialDraft?.type ?? "pengeluaran",
+  );
 
   const [category, setCategory] = useState(
-    editingTransaction?.category ?? "Makanan",
+    editingTransaction?.category ?? initialDraft?.category ?? "Makanan",
   );
 
   const [amount, setAmount] = useState(
-    String(editingTransaction?.amount ?? ""),
+    String(editingTransaction?.amount ?? initialDraft?.amount ?? ""),
   );
 
   const [date, setDate] = useState(
-    editingTransaction?.date ?? tanggalHariIni(),
+    editingTransaction?.date ?? initialDraft?.date ?? tanggalHariIni(),
   );
 
   const [description, setDescription] = useState(
-    editingTransaction?.description ?? "",
+    editingTransaction?.description ?? initialDraft?.description ?? "",
   );
 
   const [message, setMessage] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingTransaction, setPendingTransaction] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!draftTransaction || editingTransaction) return;
-
-    setType(draftTransaction.type);
-    setCategory(draftTransaction.category);
-    setAmount(String(draftTransaction.amount));
-    setDate(draftTransaction.date);
-    setDescription(draftTransaction.description.slice(0, 100));
-    setMessage("");
-
-    onDraftApplied?.();
-  }, [draftTransaction, editingTransaction, onDraftApplied]);
 
   function resetForm() {
     setType("pengeluaran");
@@ -116,7 +107,10 @@ function TransactionForm({
 
     try {
       if (editingTransaction) {
-        await onUpdateTransaction(editingTransaction.id, pendingTransaction);
+        await onUpdateTransaction(
+          editingTransaction.id,
+          pendingTransaction,
+        );
 
         editBerhasil = true;
       } else {
@@ -143,8 +137,15 @@ function TransactionForm({
   function handleSubmit(event) {
     event.preventDefault();
 
-    if (!description.trim() || !amount || Number(amount) <= 0 || !date) {
-      setMessage("Lengkapi semua kolom dan masukkan nominal lebih dari nol.");
+    if (
+      !description.trim() ||
+      !amount ||
+      Number(amount) <= 0 ||
+      !date
+    ) {
+      setMessage(
+        "Lengkapi semua kolom dan masukkan nominal lebih dari nol.",
+      );
       return;
     }
 
@@ -284,7 +285,9 @@ function TransactionForm({
         <ConfirmDialog
           open={confirmOpen}
           title={dialogTitle}
-          message={pendingTransaction ? buatRingkasan(pendingTransaction) : ""}
+          message={
+            pendingTransaction ? buatRingkasan(pendingTransaction) : ""
+          }
           confirmLabel={editingTransaction ? "Ya, Simpan" : "Ya, Tambahkan"}
           onConfirm={konfirmasiTransaksi}
           onCancel={tutupKonfirmasi}

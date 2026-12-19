@@ -9,15 +9,19 @@ async function bootstrap() {
 
   app.use(helmet())
 
+  const corsOrigins = (
+    process.env.CORS_ORIGIN ??
+    'http://localhost:5173,http://localhost:4173'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+
   app.enableCors({
-    origin: [
-      'http://localhost:5173',
-      'http://localhost:4173',
-    ],
+    origin: corsOrigins,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
-
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -27,7 +31,9 @@ async function bootstrap() {
     }),
   )
 
-  await app.listen(process.env.PORT ?? 3000)
+  const port = Number(process.env.PORT) || 3000
+
+  await app.listen(port, '0.0.0.0')
 }
 
 void bootstrap()
