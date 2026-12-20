@@ -94,7 +94,10 @@ function AppHeader({ title, activePage, onNavigate }) {
 
           <button
             type="button"
-            className="sidebar-menu-link sidebar-profile-link"
+            className={`sidebar-menu-link sidebar-profile-link ${
+              activePage === "profile" ? "active" : ""
+            }`}
+            aria-current={activePage === "profile" ? "page" : undefined}
             onClick={() => handleNavigate("profile")}
           >
             Profile

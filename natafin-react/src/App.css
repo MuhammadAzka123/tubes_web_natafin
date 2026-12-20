@@ -1742,16 +1742,3 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
-
-.sidebar-profile-link,
-.sidebar-profile-link.active {
-  background: transparent !important;
-  color: #425166;
-  font-weight: 650;
-  padding-left: 14px;
-}
-
-.sidebar-profile-link:hover {
-  background: transparent !important;
-  color: var(--natafin-navy);
-}
