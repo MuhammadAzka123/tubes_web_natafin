@@ -4,7 +4,7 @@
 
 NataFin adalah aplikasi web pengelolaan keuangan pribadi yang dirancang untuk membantu pengguna mencatat pemasukan dan pengeluaran, memantau tabungan, serta melihat ringkasan kondisi keuangan.
 
-Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pemrograman Web. Pengembangan dimulai menggunakan HTML, CSS, JavaScript, dan jQuery, kemudian dilanjutkan menggunakan React untuk menerapkan konsep component-based development dan konsumsi Mock API. Pada Minggu 9, aplikasi dilengkapi dengan backend menggunakan NestJS. Selanjutnya, pada Minggu 10, backend diintegrasikan dengan PostgreSQL menggunakan Prisma ORM agar data transaksi tersimpan secara permanen. Pada Minggu 11, ditambahkan autentikasi JWT dan keamanan dasar pada aplikasi. Pada Minggu 12, diterapkan unit testing dan optimisasi performa pada frontend NataFin. Pada Minggu 13, ditambahkan fitur integrasi layanan kecerdasan buatan (AI) menggunakan Groq API untuk mengubah deskripsi transaksi dalam bahasa alami menjadi draft transaksi terstruktur yang dapat diperiksa dan dikonfirmasi pengguna sebelum disimpan.
+Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pemrograman Web. Pengembangan dimulai menggunakan HTML, CSS, JavaScript, dan jQuery, kemudian dilanjutkan menggunakan React untuk menerapkan konsep component-based development dan konsumsi Mock API. Pada Minggu 9, aplikasi dilengkapi dengan backend menggunakan NestJS. Selanjutnya, pada Minggu 10, backend diintegrasikan dengan PostgreSQL menggunakan Prisma ORM agar data transaksi tersimpan secara permanen. Pada Minggu 11, ditambahkan autentikasi JWT dan keamanan dasar pada aplikasi. Pada Minggu 12, diterapkan unit testing dan optimisasi performa pada frontend NataFin. Pada Minggu 13, ditambahkan fitur integrasi kecerdasan buatan (AI) menggunakan Groq API untuk mengubah deskripsi transaksi dalam bahasa alami menjadi draft transaksi terstruktur. Pada Minggu 14, aplikasi berhasil di-deploy ke lingkungan production menggunakan Vercel, Render, dan Neon sehingga frontend, backend, dan database dapat terhubung dan digunakan melalui domain publik.
 
 ## Fitur Aplikasi
 
@@ -41,6 +41,10 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - **Proteksi Endpoint AI:** Menggunakan JWT Guard untuk membatasi akses endpoint AI.
 - **Rate Limiting AI:** Membatasi permintaan AI maksimal lima kali dalam 60 detik per alamat IP.
 - **Penanganan Error AI:** Menangani kegagalan layanan AI atau API Key yang tidak valid tanpa menghentikan backend.
+- **Deployment Full-Stack:** Menjalankan frontend React melalui Vercel dan backend NestJS melalui Render pada lingkungan production.
+- **Managed PostgreSQL:** Menggunakan Neon sebagai layanan database PostgreSQL untuk menyimpan data transaksi dan pengguna.
+- **Environment Variable:** Mengelola konfigurasi API URL, koneksi database, JWT secret, dan API key Groq melalui environment variable.
+- **Konfigurasi CORS:** Mengatur komunikasi lintas origin antara frontend dan backend pada domain production.
 
 ## Teknologi yang Digunakan
 
@@ -115,6 +119,16 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 - Human-In-The-Loop
 - JSON Structured Output
 
+### Deployment Full-Stack (Minggu 14)
+
+- Vercel
+- Render
+- Neon PostgreSQL
+- Environment Variables
+- CORS Configuration
+- Prisma Migrate Deploy
+- Production Build
+
 ## Struktur Folder
 
 ```text
@@ -137,7 +151,8 @@ tubes_web_natafin/
 │       ├── minggu-10/
 │       ├── minggu-11/
 │       ├── minggu-12/
-│       └── minggu-13/
+│       ├── minggu-13/
+│       └── minggu-14/
 │
 ├── pages/
 │   ├── akun/
@@ -201,8 +216,6 @@ tubes_web_natafin/
 │   │   └── main.ts
 │   ├── test/
 │   ├── prisma7.config.ts
-│   ├── auth.http
-│   ├── transactions.http
 │   ├── package.json
 │   └── package-lock.json
 │
@@ -652,7 +665,7 @@ Contoh body request:
 
 Contoh header autentikasi:
 
-`Authorization: Bearer REDACTED`
+`Authorization: Bearer <token>`
 
 ### Validasi dan Keamanan
 
@@ -725,6 +738,115 @@ Screenshot meliputi:
 - Konfirmasi penyimpanan transaksi.
 - Hasil penyimpanan transaksi.
 - Pengujian rate limiting.
+
+## Implementasi Deployment Full-Stack (Minggu 14)
+
+Pada Minggu 14, NataFin berhasil di-deploy ke lingkungan production. Proses deployment mencakup frontend React + Vite, backend NestJS + Prisma, serta database PostgreSQL menggunakan layanan cloud.
+
+### Arsitektur Deployment
+
+Deployment menggunakan tiga layanan utama:
+
+| Komponen | Platform | Keterangan |
+|---|---|---|
+| Frontend | Vercel | Hosting aplikasi React + Vite |
+| Backend | Render | Hosting REST API menggunakan NestJS |
+| Database | Neon | Managed PostgreSQL untuk penyimpanan data |
+
+### URL Production
+
+| Layanan | URL |
+|---|---|
+| Frontend | https://natafin.vercel.app/ |
+| Backend | https://natafin-backend.onrender.com/ |
+| GitHub | https://github.com/MuhammadAzka123/tubes_web_natafin |
+
+### Konfigurasi Environment Variable
+
+Konfigurasi aplikasi dipindahkan ke environment variable agar informasi sensitif dan alamat layanan tidak ditulis langsung pada kode.
+
+Environment variable yang digunakan meliputi:
+
+**Frontend (Vercel):**
+
+- `VITE_API_URL`: Alamat backend production.
+
+**Backend (Render):**
+
+- `DATABASE_URL`: Koneksi pooled PostgreSQL.
+- `DIRECT_URL`: Koneksi langsung PostgreSQL untuk migrasi.
+- `JWT_SECRET`: Secret untuk autentikasi JWT.
+- `JWT_EXPIRES_IN`: Masa berlaku access token.
+- `CORS_ORIGIN`: Origin frontend yang diizinkan.
+- `GROQ_API_KEY`: API Key untuk layanan Groq.
+- `GROQ_MODEL`: Model AI yang digunakan.
+- `PORT`: Port server yang disediakan oleh platform Render.
+
+File `.env` tidak disimpan dalam repository karena berisi konfigurasi sensitif. Sebagai gantinya, repository menyediakan `.env.example` sebagai template konfigurasi tanpa kredensial asli.
+
+### Implementasi Database Production
+
+Database production menggunakan Neon PostgreSQL. Koneksi aplikasi menggunakan `DATABASE_URL` dengan pooled connection, sedangkan `DIRECT_URL` digunakan untuk koneksi langsung ketika menjalankan migrasi.
+
+Migrasi database production dijalankan menggunakan:
+
+```bash
+npx prisma migrate deploy
+```
+
+Dua migrasi berhasil diterapkan, yaitu migrasi awal dan migrasi penambahan tabel pengguna. Pemeriksaan menggunakan `npx prisma migrate status` menunjukkan bahwa database sudah up to date.
+
+### Implementasi CORS
+
+Konfigurasi CORS diterapkan pada backend NestJS untuk mengizinkan komunikasi antara frontend Vercel dan backend Render.
+
+Origin frontend yang diizinkan:
+
+`https://natafin.vercel.app`
+
+Method yang diizinkan meliputi GET, POST, PATCH, DELETE, dan OPTIONS, dengan header Content-Type dan Authorization.
+
+Pengujian komunikasi dilakukan menggunakan browser Network dan terminal. Request preflight OPTIONS menghasilkan HTTP 204 No Content, sedangkan request endpoint AI menghasilkan HTTP 201 Created dengan response header `Access-Control-Allow-Origin` yang sesuai.
+
+### Pengujian Aplikasi Production
+
+Setelah deployment selesai, dilakukan pengujian terhadap fitur utama aplikasi:
+
+- Registrasi dan login pengguna.
+- Pengelolaan transaksi pemasukan dan pengeluaran.
+- Penambahan, pengeditan, dan penghapusan transaksi.
+- Pengambilan ringkasan keuangan.
+- Pembuatan draft transaksi menggunakan AI.
+- Pemeriksaan komunikasi frontend dan backend melalui CORS.
+- Pengujian proteksi endpoint menggunakan JWT.
+
+Hasil pengujian menunjukkan bahwa fitur utama NataFin dapat berjalan pada domain production.
+
+### Kendala Deployment
+
+Selama proses deployment, backend sempat mengalami status Timed Out pada Render meskipun proses build berhasil. Pemeriksaan dilakukan melalui deployment logs dan pengujian aplikasi secara lokal.
+
+Health Check Path pada Render kemudian diubah menjadi `/`. Deployment berikutnya berhasil dengan status Deploy Succeeded dalam waktu 15,6 detik. Pengujian endpoint `/` menghasilkan HTTP 200 OK, sedangkan endpoint `/transactions` tanpa token menghasilkan HTTP 401 Unauthorized.
+
+Penyebab internal timeout pertama tidak dapat dipastikan sepenuhnya berdasarkan log yang tersedia, tetapi deployment berikutnya berhasil setelah konfigurasi health check diperbaiki.
+
+### Dokumentasi Screenshot
+
+Dokumentasi pengerjaan Minggu 14 disimpan pada folder:
+
+`docs/screenshots/minggu-14/`
+
+Screenshot meliputi:
+
+- Audit konfigurasi environment variable frontend dan backend.
+- Audit konfigurasi JWT secret.
+- Dashboard dan tabel database Neon.
+- Hasil migrasi database.
+- Konfigurasi deployment Render dan Vercel.
+- Deployment backend Render yang berhasil.
+- Pengujian aplikasi production dan fitur AI.
+- Pengujian komunikasi CORS melalui browser Network.
+- Bukti kendala deployment Timed Out.
 
 ## Cara Menjalankan Aplikasi
 
@@ -872,7 +994,8 @@ docs/screenshots/
 ├── minggu-10/
 ├── minggu-11/
 ├── minggu-12/
-└── minggu-13/
+├── minggu-13/
+└── minggu-14/
 ```
 
 Dokumentasi meliputi:
@@ -886,6 +1009,7 @@ Dokumentasi meliputi:
 - **Minggu 11:** Implementasi JWT Authentication, bcrypt, proteksi endpoint, Helmet Security Header, dan pengujian CRUD menggunakan JWT.
 - **Minggu 12:** Implementasi unit testing menggunakan Vitest, optimisasi performa dengan useMemo, pagination, lazy loading, optimisasi pemuatan Google Fonts, serta perbandingan hasil audit Lighthouse sebelum dan sesudah optimisasi.
 - **Minggu 13:** Implementasi integrasi Groq API, validasi DTO, JWT Guard, normalisasi output AI, Human-In-The-Loop, penanganan prompt injection sederhana, dan rate limiting.
+- **Minggu 14:** Implementasi deployment full-stack menggunakan Vercel, Render, dan Neon PostgreSQL, konfigurasi environment variable, migrasi database production, pengaturan CORS, pengujian integrasi AI pada domain publik, serta analisis kendala deployment.
 
 Screenshot disimpan langsung di dalam folder masing-masing minggu dan dapat dilihat melalui repository GitHub.
 
