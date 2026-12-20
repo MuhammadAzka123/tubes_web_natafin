@@ -134,10 +134,8 @@ Proyek ini dikembangkan secara bertahap sebagai bagian dari tugas mata kuliah Pe
 ```text
 tubes_web_natafin/
 ├── assets/
-│   ├── css/
-│   │   └── style.css
-│   └── img/
-│       └── logo_natafin.png
+│   └── css/
+│       └── style.css
 │
 ├── docs/
 │   └── screenshots/
