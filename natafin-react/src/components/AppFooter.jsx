@@ -1,9 +1,9 @@
-function AppFooter({ year }) {
+function AppFooter() {
   return (
     <footer className="app-footer">
-      <p>© {year} NataFin</p>
+      <p>@natafin</p>
     </footer>
-  )
+  );
 }
 
-export default AppFooter
+export default AppFooter;

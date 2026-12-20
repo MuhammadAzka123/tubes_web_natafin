@@ -504,7 +504,7 @@ function App() {
           </section>
         </main>
 
-        <AppFooter year={2026} />
+        <AppFooter/>
       </div>
     );
   }
