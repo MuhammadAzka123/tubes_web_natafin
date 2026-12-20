@@ -28,13 +28,13 @@ function buatTanggalKey(tanggal) {
   return "";
 }
 
-function hitungTotalBersih(data) {
+function hitungTotalPengeluaran(data) {
   return data.reduce((total, transaksi) => {
-    const nominal = Number(transaksi.amount) || 0;
+    if (transaksi.type !== "pengeluaran") {
+      return total;
+    }
 
-    return total + (
-      transaksi.type === "pemasukan" ? nominal : -nominal
-    );
+    return total + Math.abs(Number(transaksi.amount) || 0);
   }, 0);
 }
 
@@ -68,27 +68,27 @@ function SummaryCards({ transactions }) {
 
     return {
       ...hasil,
-      totalHariIni: hitungTotalBersih(transaksiHariIni),
-      totalBulanIni: hitungTotalBersih(transaksiBulanIni),
-      totalTahunIni: hitungTotalBersih(transaksiTahunIni),
+      totalHariIni: hitungTotalPengeluaran(transaksiHariIni),
+      totalBulanIni: hitungTotalPengeluaran(transaksiBulanIni),
+      totalTahunIni: hitungTotalPengeluaran(transaksiTahunIni),
     };
   }, [transactions]);
 
   const ringkasanTambahan = [
     {
-      label: "Transaksi Hari Ini",
+      label: "Pengeluaran Hari Ini",
       value: formatRupiah(ringkasan.totalHariIni),
-      tone: "count",
+      tone: "expense",
     },
     {
-      label: "Transaksi Bulan Ini",
+      label: "Pengeluaran Bulan Ini",
       value: formatRupiah(ringkasan.totalBulanIni),
-      tone: "count",
+      tone: "expense",
     },
     {
-      label: "Transaksi Tahun Ini",
+      label: "Pengeluaran Tahun Ini",
       value: formatRupiah(ringkasan.totalTahunIni),
-      tone: "count",
+      tone: "expense",
     },
     {
       label: "Total Pemasukan",
